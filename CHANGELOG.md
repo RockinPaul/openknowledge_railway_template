@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-02
+
+- `@inkeep/open-knowledge` 0.89.7 → 0.89.20. Patch releases only. The ones that reach this server:
+  an agent binary without a published checksum needs approval every time it runs (0.89.8), a page
+  moved or renamed onto a name already open in an editor keeps its body (0.89.14), comments follow a
+  document across a filesystem rename (0.89.17), opening a page no longer rewrites the indentation of
+  nested components shown as raw source (0.89.19), and the project skill marks new research as draft
+  (0.89.20). The rest are desktop and Windows fixes.
+- `caddy` and `oauth2-proxy` are unchanged (2.11.9, v7.15.6 are still the latest).
+
+### Upgrading an existing deployment
+
+Nothing to change. The variables and the `/data` layout are the same, and the git repository on the
+volume is kept.
+
+## 2026-11-16
+
+- `@inkeep/open-knowledge` 0.89.0 → 0.89.7, `caddy` 2.11 → 2.11.9 (now pinned to the patch release),
+  `oauth2-proxy` v7.15.5 → v7.15.6.
+
 ## 2026-11-02
 
 - `@inkeep/open-knowledge` 0.86.16 → 0.89.0. Upstream security fixes in this range include a Content-Security-Policy on the web app shell, trusted origins required for private skills, contained skill refresh paths, and embedding credentials kept in OS credential storage.
