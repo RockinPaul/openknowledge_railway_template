@@ -1,6 +1,6 @@
 # Deploy and Host OpenKnowledge on Railway
 
-[OpenKnowledge](https://openknowledge.ai) is an open-source, AI-native Markdown knowledge base. It
+[OpenKnowledge](https://openknowledge.com) is an open-source, AI-native Markdown knowledge base. It
 gives you a live collaborative editor in the browser and an MCP endpoint that Claude, Cursor and
 other agents connect to directly, over a knowledge base that is a real git repository with full
 version history.
@@ -37,8 +37,8 @@ and the cookie secret, is generated for you. Google is the default; for other pr
 
 ### Deployment Dependencies
 
-- [OpenKnowledge](https://github.com/inkeep/open-knowledge) — the upstream project (GPL-3.0-or-later).
-- [Remote control documentation](https://openknowledge.ai/docs/remote-control/authentication) — the
+- [OpenKnowledge](https://github.com/inkeep/openknowledge) — the upstream project (GPL-3.0-or-later).
+- [Remote control documentation](https://github.com/inkeep/openknowledge/blob/v0.89.23/docs/content/remote-control/authentication.mdx) — the
   authentication recipe this template implements.
 - [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/) — the browser sign-in layer (MIT).
 - [Caddy](https://caddyserver.com) — the gateway (Apache-2.0).
@@ -52,7 +52,9 @@ Three services build from this template's repository, each from its own director
   `X-Forwarded-Proto: https`, both of which the server requires, and answers the platform health
   check itself so the probe never meets a login redirect.
 - **oauth2-proxy** — the Google sign-in for the browser, on the private network only.
-- **ok** — the server, built from a pinned npm version because upstream publishes no image. Its
+- **ok** — the server, `@inkeep/open-knowledge` 0.89.23 installed from a committed lockfile because
+  upstream publishes no image. The template stays on the 0.89 line: OpenKnowledge 1.0 removed remote
+  access to a self-run server, so it cannot be hosted this way. Its
   entrypoint initialises the knowledge base on the empty volume at first boot and starts the server
   afterwards. One replica only: the collaboration server is single-writer.
 

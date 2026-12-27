@@ -3,7 +3,12 @@
 #
 # Upstream publishes no image, so this installs the npm package at a pinned
 # version, following the Dockerfile in their Docker guide.
-ARG OK_VERSION=0.89.20
+#
+# The pin stays on the 0.89 line on purpose. OpenKnowledge 1.0 is a different npm
+# package (@inkeep/openknowledge) whose servers accept connections only from the
+# computer they run on: remote control, --bind and --external-url are gone, so it
+# cannot sit behind this gateway. 0.89.23 is the newest 0.x release.
+ARG OK_VERSION=0.89.23
 ARG NODE_IMAGE=node:24-slim
 
 FROM ${NODE_IMAGE}
@@ -12,9 +17,21 @@ ARG OK_VERSION
 # the version-history subsystems shell out to the binary.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git ca-certificates \
-    && rm -rf /var/lib/apt/lists/* \
-    && npm install -g "@inkeep/open-knowledge@${OK_VERSION}" \
-    && npm cache clean --force
+    && rm -rf /var/lib/apt/lists/*
+
+# Installed from the lockfile, not from the version alone. The package takes 19 of
+# its 20 dependencies on ^ ranges, so `npm install -g` of one pinned version
+# could resolve a different tree from one build to the next. `npm ci` installs
+# exactly package-lock.json. OK_VERSION MUST equal package.json: the weekly assessment
+# reads the pin from the ARG line above, and the build stops if the two differ.
+COPY package.json package-lock.json /opt/ok/
+RUN cd /opt/ok \
+    && node -e 'const w=require("./package.json").dependencies["@inkeep/open-knowledge"]; if (w!==process.env.OK_VERSION) throw new Error(`OK_VERSION ${process.env.OK_VERSION} != package.json ${w}`)' \
+    && npm ci --omit=dev \
+    && npm cache clean --force \
+    && ln -s /opt/ok/node_modules/.bin/ok /usr/local/bin/ok \
+    && ln -s /opt/ok/node_modules/.bin/open-knowledge /usr/local/bin/open-knowledge \
+    && ok --version | grep -F "${OK_VERSION}"
 
 # PORT is baked rather than set as a service variable: this service has no
 # public domain, so Railway assigns it no port, and a literal variable default

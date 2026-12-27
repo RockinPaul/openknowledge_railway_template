@@ -2,11 +2,11 @@
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/openknowledge?referralCode=YqmMB-&utm_medium=integration&utm_source=template&utm_campaign=generic)
 
-Self-host [OpenKnowledge](https://openknowledge.ai), an AI-native Markdown knowledge base with a
+Self-host [OpenKnowledge](https://openknowledge.com) 0.89, an AI-native Markdown knowledge base with a
 live collaborative editor and an MCP endpoint that Claude, Cursor and other agents connect to
 directly. Your notes are a real git repository on a volume you own.
 
-This template follows upstream's own [authentication recipe](https://openknowledge.ai/docs/remote-control/authentication):
+This template follows upstream's own [authentication recipe](https://github.com/inkeep/openknowledge/blob/v0.89.23/docs/content/remote-control/authentication.mdx):
 the server never faces the internet, and a proxy pair in front of it gives browsers a Google login
 and agents a bearer token.
 
@@ -16,7 +16,7 @@ and agents a bearer token.
 |---|---|---|---|
 | `caddy` | `caddy:2.11.9-alpine` | **yes** | The only way in. Bearer-token gate on `/mcp`, everything else to the login |
 | `oauth2-proxy` | `quay.io/oauth2-proxy/oauth2-proxy:v7.15.6` | no | Google login for the browser editor |
-| `ok` | `node:24-slim` + `@inkeep/open-knowledge` | no | The server, editor, `/collab` WebSocket and `/mcp`. Volume at `/data` |
+| `ok` | `node:24-slim` + `@inkeep/open-knowledge` 0.89.23 | no | The server, editor, `/collab` WebSocket and `/mcp`. Volume at `/data` |
 
 `ok` and `oauth2-proxy` have no domains at all. Caddy is the only route to either.
 
@@ -113,8 +113,29 @@ rebuild anything and does not interrupt anyone's editing session.
 
 ## Bumping OpenKnowledge
 
-Upstream publishes to npm many times a day, so this pins an exact version rather than tracking
-latest. Change `OK_VERSION` in `ok/Dockerfile`.
+The version is pinned in two places that must agree, and the whole dependency tree is pinned by a
+lockfile, because the package takes its own dependencies on `^` ranges:
+
+1. Set the version in `ok/package.json` and in `OK_VERSION` in `ok/Dockerfile`. The build stops if
+   they differ.
+2. In `ok/`, run `npm install --package-lock-only --ignore-scripts` and commit the new
+   `package-lock.json`. The image installs it with `npm ci`.
+
+### Why this stays on 0.89
+
+OpenKnowledge 1.0 (2026-12-18) is published as a different package, `@inkeep/openknowledge`, and
+it removed what this template is built on. Upstream's
+[list of removed features](https://openknowledge.com/docs/reference/local-host-upgrade) says: remote
+control through `start --bind` or `--external-url` is gone, a local server cannot be reached from
+another device, and access from elsewhere goes through OpenKnowledge Cloud. `OK_EXTERNAL_URL`,
+`OK_ALLOW_EXTERNAL` and `OK_BIND` no longer exist in the 1.x source. So 1.x cannot run behind this
+gateway, and 0.89.23 is the newest release that can. Expect no new features on this line.
+
+The 0.89 tree carries `simple-git` 3.36.0, which has two advisories about its unsafe-operation guard
+(GHSA-x6jw-m9v5-85vh and GHSA-v5rq-49vh-5v5c). The fix exists only in `simple-git` 4, outside the
+range the package accepts, so `npm audit` on `ok/package-lock.json` reports them and will keep
+doing so. Nothing reaches the server without the sign-in or `MCP_TOKEN`: treat everyone you admit
+as trusted with the whole knowledge base, and keep that list short.
 
 ## Component licenses
 

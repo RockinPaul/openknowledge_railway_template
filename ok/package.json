@@ -1,0 +1,7 @@
+{
+  "name": "openknowledge-railway",
+  "private": true,
+  "dependencies": {
+    "@inkeep/open-knowledge": "0.89.23"
+  }
+}
