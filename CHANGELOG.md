@@ -28,6 +28,25 @@
 Nothing to change. The variables and the `/data` layout are the same, and the git repository on the
 volume is kept. Only the `ok` service rebuilds.
 
+Rehearsed on Railway on 2026-12-27 with two one-click copies of the published template:
+
+- **In place:** on 0.89.20, two linked documents were written through `/mcp`, one was edited and a
+  checkpoint saved. The `ok` service was then redeployed from this version: `npm ci` added 174
+  packages (the same count as the old `npm install -g`), the build's own check printed `0.89.23`,
+  the healthcheck ran and passed. Both files on the volume had the same SHA-256 as before, search
+  found the old text, history still listed the old checkpoint, and a new document, an edit, a second
+  checkpoint and a two-word search all worked.
+- **Fresh:** the `ok` service of a second copy got a new empty volume and started on this version.
+  The log shows `/data is not initialised. Running ok init`, then `open-knowledge v0.89.23`; a
+  restart then started directly on the existing project. Write, edit, checkpoint, search and history
+  worked.
+- On both, from inside the `ok` container with the public host name: `/readyz` and `/healthz` 200,
+  the editor page 200, `/collab` upgrades to a WebSocket (101), and a foreign `Host` gets 403. From
+  outside: `/up` 200, `/` and `/collab` redirect to Google, `/mcp` 401 without the token and with a
+  wrong one, 200 with `MCP_TOKEN` (19 tools). `@parcel/watcher` and the keyring module load.
+- Not covered: a real Google sign-in. The copies used a placeholder OAuth client, so the browser
+  path was checked up to the redirect to Google and, behind it, directly against the server.
+
 ## 2026-12-02
 
 - `@inkeep/open-knowledge` 0.89.7 → 0.89.20. Patch releases only. The ones that reach this server:
